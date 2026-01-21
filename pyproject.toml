@@ -1,0 +1,15 @@
+[project]
+name = "SBR-GUI"
+version = "0.1.0"
+description = "Graphical User Interface for utilizing the SBR algorithms."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "Robert Greenslade", email = "robert.greenslade03@gmail.com" }
+]
+dependencies = [
+    "pyside6==6.10.1",
+    "pyvista>=0.46.5",
+    "pyvistaqt>=0.11.3",
+    "qt-material>=2.17",
+]
