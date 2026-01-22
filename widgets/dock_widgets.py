@@ -1,5 +1,9 @@
+from pathlib import Path
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDockWidget, QFrame, QVBoxLayout, QWidget
+
+from widgets.project_panel_widget import ProjectPanelWidget
 
 
 class BaseDockWidget(QDockWidget):
@@ -40,6 +44,14 @@ class PropertiesDock(BaseDockWidget):
 class ProjectDock(BaseDockWidget):
     def __init__(self, parent=None):
         super().__init__("Project", parent)
+
+        self.frame_layout = QVBoxLayout()
+        self.frame.setLayout(self.frame_layout)
+        self.frame_layout.addWidget(
+            ProjectPanelWidget(
+                Path("../projects/project1/assets").as_posix(), self.frame
+            )
+        )
 
 
 class ConsoleDock(BaseDockWidget):
