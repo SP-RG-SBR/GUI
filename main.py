@@ -14,7 +14,8 @@ def create_app() -> QApplication:
     app.setStyle(QStyleFactory.create("Fusion"))
 
     # Light themes require invert_second
-    apply_stylesheet(app, theme="dark_red.xml")
+    extra = {"density_scale": "-2"}
+    apply_stylesheet(app, theme="dark_red.xml", extra=extra)
 
     return app
 

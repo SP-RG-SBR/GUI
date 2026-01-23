@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QSize
-from PySide6.QtGui import QIcon, QKeySequence, QShortcut, Qt
+from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QFileDialog,
     QFrame,
@@ -24,7 +24,6 @@ os.environ["QT_API"] = "pyside6"
 class PyVistaVisualizer(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
-
         self._threads = set()
 
         self.setFrameShape(QFrame.Shape.StyledPanel)
@@ -37,17 +36,17 @@ class PyVistaVisualizer(QFrame):
 
         self.toolbar = QToolBar("Visualizer Toolbar", self)
         self.toolbar.setContentsMargins(0, 0, 0, 0)
-        self.toolbar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
-        self.toolbar.setIconSize(QSize(32, 32))
         layout.addWidget(self.toolbar)
 
         self.plotter = QtInteractor(self)
+        self.plotter.set_background("#0a0a0a", top="#696969")
         layout.addWidget(self.plotter)
-        self.selected_mesh = None
 
+        self.selected_mesh = None
         self.enable_mesh_selection()
 
         self.import_button = QPushButton("Import CAD")
+        self.import_button.hide()
         self.import_button.clicked.connect(self.on_import_cad)
         layout.addWidget(self.import_button)
 
@@ -56,32 +55,31 @@ class PyVistaVisualizer(QFrame):
             line_width=2, labels_off=True
         )
 
-        self.toggle_axes_button = QToolButton()
-        self.toggle_axes_button.setIcon(QIcon(Path("assets/axis-three.svg").as_posix()))
-        self.toggle_axes_button.setIconSize(QSize(32, 32))
-        self.toggle_axes_button.setCheckable(True)
-        self.toggle_axes_button.setChecked(True)
-        self.toggle_axes_button.setToolTip("Toggle Origin Axis")
+        self.toggle_axes_button = self._create_toolbutton(
+            "assets/axis-three.svg", "Toggle Origin Axis", checkable=True, checked=True
+        )
         self.toggle_axes_button.toggled.connect(self.toggle_axes)
         self.toolbar.addWidget(self.toggle_axes_button)
 
-        self.translate_button = QToolButton()
-        self.translate_button.setIcon(QIcon(Path("assets/translate.svg").as_posix()))
-        self.translate_button.setToolTip("Translate selected mesh")
+        self.translate_button = self._create_toolbutton(
+            "assets/translate.svg", "Translate selected mesh"
+        )
         self.translate_button.clicked.connect(self.on_translate_mesh)
         self.toolbar.addWidget(self.translate_button)
 
-        self.rotate_button = QToolButton()
-        self.rotate_button.setIcon(QIcon(Path("assets/rotate.svg").as_posix()))
-        self.rotate_button.setToolTip("Rotate selected mesh")
+        self.rotate_button = self._create_toolbutton(
+            "assets/rotate.svg", "Rotate selected mesh"
+        )
         self.rotate_button.clicked.connect(self.on_rotate_mesh)
         self.toolbar.addWidget(self.rotate_button)
 
-        self.scale_button = QToolButton()
-        self.scale_button.setIcon(QIcon(Path("assets/scale.svg").as_posix()))
-        self.scale_button.setToolTip("Scale selected mesh")
+        self.scale_button = self._create_toolbutton(
+            "assets/scale.svg", "Scale selected mesh"
+        )
         self.scale_button.clicked.connect(self.on_scale_mesh)
         self.toolbar.addWidget(self.scale_button)
+
+        self._update_mesh_buttons()
 
         QShortcut(QKeySequence("X"), self).activated.connect(
             lambda: self.view_axis("x")
@@ -94,16 +92,36 @@ class PyVistaVisualizer(QFrame):
         )
         QShortcut(QKeySequence("I"), self).activated.connect(self.view_iso)
 
-        # Keep this as the last command to finalize the camera position to a good starting spot
         self.view_iso()
+
+    def _create_toolbutton(
+        self, icon_path: str, tooltip: str, checkable=False, checked=False
+    ):
+        btn = QToolButton()
+        btn.setIcon(QIcon(Path(icon_path).as_posix()))
+        btn.setIconSize(QSize(32, 32))
+        btn.setToolTip(tooltip)
+        btn.setCheckable(checkable)
+        btn.setChecked(checked)
+        btn.setFixedSize(48, 48)
+        btn.setStyleSheet("QToolButton { padding: 0px; margin: 0px; }")
+        return btn
+
+    def _update_mesh_buttons(self):
+        enabled = self.selected_mesh is not None
+        self.scale_button.setEnabled(enabled)
+        self.translate_button.setEnabled(enabled)
+        self.rotate_button.setEnabled(enabled)
+
+    def _reset_view_to_iso(self):
+        self.view_iso()
+        self.plotter.reset_camera()
+        self.plotter.render()
 
     def enable_mesh_selection(self):
         def _callback(picked):
-            if picked is None:
-                return
-
             self.selected_mesh = picked
-
+            self._update_mesh_buttons()
             self.plotter.render()
 
         self.plotter.enable_mesh_picking(
@@ -117,14 +135,12 @@ class PyVistaVisualizer(QFrame):
             "",
             "Mesh Files (*.stl *.obj);;STL Files (*.stl);;OBJ Files (*.obj)",
         )
-
-        if file_path == "" or file_path is None:
+        if not file_path:
             return
         try:
             mesh = load_cad_model(file_path)
             self.plotter.add_mesh(mesh)
-            self.plotter.reset_camera()
-            self.plotter.render()
+            self._reset_view_to_iso()
         except Exception as e:
             QMessageBox.critical(
                 self, "Error loading CAD model", str(e), QMessageBox.StandardButton.Ok
@@ -143,11 +159,10 @@ class PyVistaVisualizer(QFrame):
     def is_looking_along(self, axis_vector):
         eye, focal, _ = self.plotter.camera_position
         direction = np.array(focal) - np.array(eye)
-        direction = direction / np.linalg.norm(direction)
+        direction /= np.linalg.norm(direction)
         axis_vector = np.array(axis_vector)
-        axis_vector = axis_vector / np.linalg.norm(axis_vector)
-        dot = np.dot(direction, axis_vector)
-        return dot > 0
+        axis_vector /= np.linalg.norm(axis_vector)
+        return np.dot(direction, axis_vector) > 0
 
     def view_axis(self, axis: str):
         axis_map = {
@@ -155,7 +170,6 @@ class PyVistaVisualizer(QFrame):
             "y": np.array([0, 1, 0]),
             "z": np.array([0, 0, 1]),
         }
-
         up_map = {
             "x": np.array([0, 0, 1]),
             "y": np.array([0, 0, 1]),
@@ -168,15 +182,15 @@ class PyVistaVisualizer(QFrame):
 
         bounds = np.array(self.plotter.bounds).reshape(3, 2)
         eye_distance = 1.5 * np.linalg.norm(bounds[:, 1] - bounds[:, 0])
-
         if self.is_looking_along(axis_vec):
             axis_vec = -axis_vec
 
         eye = axis_vec * eye_distance
-        focal = np.array([0, 0, 0])
-        up = up_map[axis.lower()]
-
-        self.plotter.camera_position = [eye.tolist(), focal.tolist(), up.tolist()]
+        self.plotter.camera_position = [
+            eye.tolist(),
+            [0, 0, 0],
+            up_map[axis.lower()].tolist(),
+        ]
         self.plotter.render()
 
     def view_iso(self):
@@ -202,6 +216,7 @@ class PyVistaVisualizer(QFrame):
         if not ok3:
             return
         self.scale_selected_mesh(sx, sy, sz)
+        self._reset_view_to_iso()
 
     def on_translate_mesh(self):
         if self.selected_mesh is None:
@@ -222,6 +237,7 @@ class PyVistaVisualizer(QFrame):
         if not ok3:
             return
         self.translate_selected_mesh(tx, ty, tz)
+        self._reset_view_to_iso()
 
     def on_rotate_mesh(self):
         if self.selected_mesh is None:
@@ -237,6 +253,7 @@ class PyVistaVisualizer(QFrame):
         if not ok2:
             return
         self.rotate_selected_mesh(angle, axis.lower())
+        self._reset_view_to_iso()
 
     def scale_selected_mesh(self, sx=1.0, sy=1.0, sz=1.0):
         scale_mesh(self.selected_mesh, sx, sy, sz)

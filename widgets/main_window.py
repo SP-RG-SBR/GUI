@@ -7,6 +7,7 @@ from widgets.dock_widgets import (
     ProjectDock,
     PropertiesDock,
     SceneDock,
+    SimulationSettingsDock,
 )
 from widgets.menu_bar import AppMenuBar
 
@@ -35,11 +36,17 @@ class MainWindow(QMainWindow):
     def _setup_docks(self) -> None:
         self.scene_dock = SceneDock(self)
         self.properties_dock = PropertiesDock(self)
+        self.simulation_settings_dock = SimulationSettingsDock(self)
         self.project_dock = ProjectDock(self)
         self.console_dock = ConsoleDock(self)
 
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.scene_dock)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.properties_dock)
+        self.splitDockWidget(
+            self.scene_dock, self.properties_dock, Qt.Orientation.Vertical
+        )
+        self.addDockWidget(
+            Qt.DockWidgetArea.RightDockWidgetArea, self.simulation_settings_dock
+        )
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.project_dock)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, self.console_dock)
         self.setCorner(Qt.Corner.BottomLeftCorner, Qt.DockWidgetArea.LeftDockWidgetArea)
@@ -49,14 +56,14 @@ class MainWindow(QMainWindow):
 
     def _set_default_dock_sizes(self) -> None:
         self.resizeDocks(
-            [self.scene_dock, self.properties_dock],
-            [260, 320],
+            [self.scene_dock, self.simulation_settings_dock],
+            [300, 400],
             Qt.Orientation.Horizontal,
         )
 
         self.resizeDocks(
-            [self.project_dock, self.scene_dock],
-            [260, 600],
+            [self.scene_dock, self.properties_dock],
+            [500, 300],
             Qt.Orientation.Vertical,
         )
 
@@ -66,6 +73,7 @@ class MainWindow(QMainWindow):
         for dock in [
             self.scene_dock,
             self.properties_dock,
+            self.simulation_settings_dock,
             self.project_dock,
             self.console_dock,
         ]:

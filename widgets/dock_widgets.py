@@ -1,13 +1,16 @@
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDockWidget, QFrame, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDockWidget, QFrame, QScrollArea, QVBoxLayout, QWidget
 
 from widgets.project_panel_widget import ProjectPanelWidget
-from widgets.simulation_params_groupbox import SimulationParametersGroupBox
+from widgets.simulation_params_widget import SimulationSettingsWidget
 
 
 class BaseDockWidget(QDockWidget):
+    DEFAULT_MIN_WIDTH = 200
+    DEFAULT_MIN_HEIGHT = 150
+
     def __init__(self, title: str, parent=None) -> None:
         super().__init__(title, parent)
 
@@ -18,18 +21,41 @@ class BaseDockWidget(QDockWidget):
             | Qt.DockWidgetArea.BottomDockWidgetArea
         )
 
+        self.setMinimumWidth(self.DEFAULT_MIN_WIDTH)
+        self.setMinimumHeight(self.DEFAULT_MIN_HEIGHT)
+
+        # Main frame inside the dock
         self.frame = QFrame()
         self.frame.setFrameShape(QFrame.Shape.StyledPanel)
         self.frame.setFrameShadow(QFrame.Shadow.Raised)
         self.frame.setLineWidth(1)
 
+        # Scroll area inside the frame
+        self.scroll_area = QScrollArea(self.frame)
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll_area.setContentsMargins(0, 0, 0, 0)
+
+        # Widget that will hold your actual content
+        self.content_widget = QWidget()
+        self.content_layout = QVBoxLayout(self.content_widget)
+        self.content_layout.setContentsMargins(0, 0, 0, 0)
+        self.content_layout.setSpacing(0)
+        self.scroll_area.setWidget(self.content_widget)
+
+        # Layout for the frame
+        self.frame_layout = QVBoxLayout(self.frame)
+        self.frame_layout.setContentsMargins(0, 0, 0, 0)
+        self.frame_layout.addWidget(self.scroll_area)
+
+        # Wrapper layout for the dock
         self.wrapper_layout = QVBoxLayout()
-        self.wrapper_layout.setContentsMargins(4, 4, 4, 4)
+        self.wrapper_layout.setContentsMargins(0, 0, 0, 0)
         self.wrapper_layout.addWidget(self.frame)
 
         self.wrapper_widget = QWidget()
-        self.setWidget(self.wrapper_widget)
         self.wrapper_widget.setLayout(self.wrapper_layout)
+        self.setWidget(self.wrapper_widget)
 
 
 class SceneDock(BaseDockWidget):
@@ -40,18 +66,19 @@ class SceneDock(BaseDockWidget):
 class PropertiesDock(BaseDockWidget):
     def __init__(self, parent=None):
         super().__init__("Properties", parent)
-        self.frame_layout = QVBoxLayout()
-        self.frame.setLayout(self.frame_layout)
-        self.frame_layout.addWidget(SimulationParametersGroupBox(self.frame))
+
+
+class SimulationSettingsDock(BaseDockWidget):
+    def __init__(self, parent=None):
+        super().__init__("Simulation Settings", parent)
+        self.content_layout.addWidget(SimulationSettingsWidget(self.frame))
 
 
 class ProjectDock(BaseDockWidget):
     def __init__(self, parent=None):
         super().__init__("Project", parent)
 
-        self.frame_layout = QVBoxLayout()
-        self.frame.setLayout(self.frame_layout)
-        self.frame_layout.addWidget(
+        self.content_layout.addWidget(
             ProjectPanelWidget(
                 Path("../projects/project1/Assets").as_posix(), self.frame
             )
