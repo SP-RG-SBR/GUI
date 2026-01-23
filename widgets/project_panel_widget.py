@@ -104,11 +104,11 @@ class ProjectPanelWidget(QWidget):
                 lw.setIcon(QIcon.fromTheme("folder"))
             elif child.suffix.lower() in [".obj", ".stl"]:
                 lw = QListWidgetItem(child.name)
-                lw.setToolTip(child.name)
                 lw.setIcon(mesh_file_to_icon(child))
             else:
                 continue
 
+            lw.setToolTip(child.name)
             lw.setData(Qt.ItemDataRole.UserRole, child)
             self.list_widget.addItem(lw)
 

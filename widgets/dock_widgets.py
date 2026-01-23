@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDockWidget, QFrame, QVBoxLayout, QWidget
 
 from widgets.project_panel_widget import ProjectPanelWidget
+from widgets.simulation_params_groupbox import SimulationParametersGroupBox
 
 
 class BaseDockWidget(QDockWidget):
@@ -39,6 +40,9 @@ class SceneDock(BaseDockWidget):
 class PropertiesDock(BaseDockWidget):
     def __init__(self, parent=None):
         super().__init__("Properties", parent)
+        self.frame_layout = QVBoxLayout()
+        self.frame.setLayout(self.frame_layout)
+        self.frame_layout.addWidget(SimulationParametersGroupBox(self.frame))
 
 
 class ProjectDock(BaseDockWidget):
@@ -49,7 +53,7 @@ class ProjectDock(BaseDockWidget):
         self.frame.setLayout(self.frame_layout)
         self.frame_layout.addWidget(
             ProjectPanelWidget(
-                Path("../projects/project1/assets").as_posix(), self.frame
+                Path("../projects/project1/Assets").as_posix(), self.frame
             )
         )
 
