@@ -21,6 +21,7 @@ def add_asset(
         name=file_path.name,
         file_path=file_path.as_posix(),
         asset_type=AssetType.CAD,
+        is_favorite=False,
     )
 
     project.assets.append(asset)

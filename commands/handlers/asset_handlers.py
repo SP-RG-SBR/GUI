@@ -3,26 +3,14 @@ import uuid
 from pathlib import Path
 
 from commands.handlers.base_handler import CommandHandler
-from model.asset import Asset, AssetType
-from model.project import Project, get_project
-
-ASSETS_ROOT_NAME = "Assets"
-
-
-def _assets_root(project: Project):
-    return Path(project.project_dir) / ASSETS_ROOT_NAME
-
-
-def _current_dir_path(project: Project):
-    return Path(project.project_dir) / project.current_dir
-
-
-def _ensure_inside_assets(project: Project, path: Path) -> None:
-    path.relative_to(_assets_root(project))
-
-
-def _infer_asset_type(path: Path) -> AssetType:
-    return AssetType.CAD
+from commands.handlers.utils import (
+    _current_dir_path,
+    _ensure_inside_assets,
+    _infer_asset_type,
+    find_asset_in_current_dir,
+)
+from model.asset import Asset
+from model.project import get_project
 
 
 class AddAssetHandler(CommandHandler):
@@ -58,9 +46,10 @@ class AddAssetHandler(CommandHandler):
 
         asset = Asset(
             uuid=str(uuid.uuid4()),
-            name=dest_file.stem,
+            name=dest_file.name,
             file_path=str(dest_file.relative_to(project.project_dir)),
             asset_type=_infer_asset_type(dest_file),
+            is_favorite=False,
         )
 
         project.assets.append(asset)
@@ -90,7 +79,7 @@ class RemoveAssetHandler(CommandHandler):
     def do(self) -> tuple[bool, str]:
         project = get_project()
 
-        asset = next((a for a in project.assets if a.name == self.model_name), None)
+        asset = find_asset_in_current_dir(project, self.model_name)
         if not asset:
             return False, f"Asset '{self.model_name}' not found."
 
@@ -116,7 +105,7 @@ class MoveAssetHandler(CommandHandler):
     def do(self) -> tuple[bool, str]:
         project = get_project()
 
-        asset = next((a for a in project.assets if a.name == self.model_name), None)
+        asset = find_asset_in_current_dir(project, self.model_name)
         if not asset:
             return False, f"Asset '{self.model_name}' not found."
 
@@ -146,7 +135,7 @@ class MoveAssetHandler(CommandHandler):
             return False, "Nothing to undo."
 
         project = get_project()
-        asset = next(a for a in project.assets if a.file_path != self.old_path)
+        asset = find_asset_in_current_dir(project, self.model_name)
 
         current_path = Path(project.project_dir) / asset.file_path
         original_path = Path(project.project_dir) / self.old_path
@@ -167,7 +156,7 @@ class RenameAssetHandler(CommandHandler):
     def do(self) -> tuple[bool, str]:
         project = get_project()
 
-        asset = next((a for a in project.assets if a.name == self.model_name), None)
+        asset = find_asset_in_current_dir(project, self.model_name)
         if not asset:
             return False, f"Asset '{self.model_name}' not found."
 
@@ -190,7 +179,7 @@ class RenameAssetHandler(CommandHandler):
             return False, "Nothing to undo."
 
         project = get_project()
-        asset = next(a for a in project.assets if a.name == self.new_name)
+        asset = find_asset_in_current_dir(project, self.model_name)
 
         asset_path = Path(project.project_dir) / asset.file_path
         old_path = asset_path.with_name(self.old_name + asset_path.suffix)

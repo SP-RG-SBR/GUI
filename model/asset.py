@@ -12,3 +12,4 @@ class Asset:
     name: str
     file_path: str
     asset_type: AssetType
+    is_favorite: bool
