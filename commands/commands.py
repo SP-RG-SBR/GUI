@@ -61,6 +61,7 @@ COMMANDS = [
         name="add_asset",
         help="Add a new asset to the project",
         command_handler=AddAssetHandler,
+        aliases=["rmasset"],
         arguments=[
             CommandArgument(name="model_path", help="Path to the asset file"),
             CommandArgument(
@@ -82,6 +83,7 @@ COMMANDS = [
         name="move_asset",
         help="Move an asset to a different folder",
         command_handler=MoveAssetHandler,
+        aliases=["mv"],
         arguments=[
             CommandArgument(name="model_name", help="Name of the asset to move"),
             CommandArgument(name="destination", help="Target folder path"),
@@ -100,6 +102,7 @@ COMMANDS = [
         name="add_folder",
         help="Create a new folder",
         command_handler=AddFolderHandler,
+        aliases=["mkdir"],
         arguments=[
             CommandArgument(name="folder_path", help="Path of folder to create"),
         ],
@@ -108,6 +111,7 @@ COMMANDS = [
         name="remove_folder",
         help="Remove a folder",
         command_handler=RemoveFolderHandler,
+        aliases=["rmdir"],
         arguments=[
             CommandArgument(name="folder_path", help="Path of folder to remove"),
         ],
