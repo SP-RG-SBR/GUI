@@ -204,6 +204,9 @@ class ProjectPanelWidget(QWidget):
             if rel in self.folder_map["__favorites__"]:
                 self.folder_map["__favorites__"].remove(rel)
 
+        self.reload()
+
+    def reload(self):
         self.tree.clear()
         self.favorites_root_item = QTreeWidgetItem(["Favorites"])
         self.favorites_root_item.setIcon(0, QIcon.fromTheme("folder"))

@@ -3,6 +3,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QDockWidget, QFrame, QScrollArea, QVBoxLayout, QWidget
 
+from model.project import get_project
 from widgets.project_panel_widget import ProjectPanelWidget
 from widgets.properties_widget import PropertiesWidget
 from widgets.scene_tree_widget import SceneTreeWidget
@@ -87,11 +88,14 @@ class ProjectDock(BaseDockWidget):
     def __init__(self, parent=None):
         super().__init__("Project", parent)
 
-        self.content_layout.addWidget(
-            ProjectPanelWidget(
-                Path("../projects/project1/Assets").as_posix(), self.frame
-            )
+        self.project_panel = ProjectPanelWidget(
+            str(Path(get_project().project_dir) / "Assets"), self.frame
         )
+
+        self.content_layout.addWidget(self.project_panel)
+
+    def update(self):
+        self.project_panel.reload()
 
 
 class ConsoleDock(BaseDockWidget):

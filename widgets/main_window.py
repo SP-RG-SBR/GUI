@@ -54,6 +54,8 @@ class MainWindow(QMainWindow):
         self.tabifyDockWidget(self.project_dock, self.console_dock)
         self.project_dock.raise_()
 
+        self.console_dock.command_executed.connect(self.project_dock.update)
+
     def _set_default_dock_sizes(self) -> None:
         self.resizeDocks(
             [self.scene_dock, self.simulation_settings_dock],
