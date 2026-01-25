@@ -85,6 +85,11 @@ class ProjectDock(BaseDockWidget):
         )
 
 
+from widgets.terminal_widget import TerminalWidget
+
+
 class ConsoleDock(BaseDockWidget):
     def __init__(self, parent=None):
         super().__init__("Console", parent)
+        self.terminal = TerminalWidget(self.frame)
+        self.content_layout.addWidget(self.terminal)
