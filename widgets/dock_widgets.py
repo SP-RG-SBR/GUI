@@ -4,7 +4,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDockWidget, QFrame, QScrollArea, QVBoxLayout, QWidget
 
 from widgets.project_panel_widget import ProjectPanelWidget
-from widgets.simulation_params_widget import SimulationSettingsWidget
+from widgets.properties_widget import PropertiesWidget
+from widgets.scene_tree_widget import SceneTreeWidget
+from widgets.simulation_settings_widget import SimulationSettingsWidget
 
 
 class BaseDockWidget(QDockWidget):
@@ -62,10 +64,16 @@ class SceneDock(BaseDockWidget):
     def __init__(self, parent=None):
         super().__init__("Scene", parent)
 
+        self.scene_tree = SceneTreeWidget(self.frame)
+        self.content_layout.addWidget(self.scene_tree)
+
 
 class PropertiesDock(BaseDockWidget):
     def __init__(self, parent=None):
         super().__init__("Properties", parent)
+
+        self.properties_widget = PropertiesWidget(self.frame)
+        self.content_layout.addWidget(self.properties_widget)
 
 
 class SimulationSettingsDock(BaseDockWidget):

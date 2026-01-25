@@ -1,4 +1,3 @@
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -22,6 +21,7 @@ class SimulationSettingsWidget(QWidget):
 
         row = 0
 
+        # ---------- Mesh ----------
         layout.addWidget(QLabel("Mesh"), row, 0)
         self.mesh_path_edit = QLineEdit()
         self.mesh_path_edit.setReadOnly(True)
@@ -31,12 +31,14 @@ class SimulationSettingsWidget(QWidget):
         layout.addWidget(self.mesh_browse_button, row, 2)
         row += 1
 
+        # ---------- Polarization ----------
         layout.addWidget(QLabel("Polarization"), row, 0)
         self.polarization_combo = QComboBox()
         self.polarization_combo.addItems(["HH", "VV", "HV", "VH"])
         layout.addWidget(self.polarization_combo, row, 1, 1, 2)
         row += 1
 
+        # ---------- Angles ----------
         layout.addWidget(QLabel("Phi (Azimuth, deg)"), row, 0)
         self.phi_spin = QDoubleSpinBox()
         self.phi_spin.setRange(0.0, 360.0)
@@ -53,6 +55,7 @@ class SimulationSettingsWidget(QWidget):
         layout.addWidget(self.theta_spin, row, 1, 1, 2)
         row += 1
 
+        # ---------- Ray Tracing ----------
         layout.addWidget(QLabel("Rays / Wavelength"), row, 0)
         self.rays_per_wavelength_spin = QSpinBox()
         self.rays_per_wavelength_spin.setMinimum(1)
@@ -65,36 +68,34 @@ class SimulationSettingsWidget(QWidget):
         layout.addWidget(self.max_bounces_spin, row, 1, 1, 2)
         row += 1
 
+        # ---------- Compute ----------
         layout.addWidget(QLabel("Use GPU"), row, 0)
-        self.use_gpu_checkbox = QCheckBox("Enable GPU Acceleration")
+        self.use_gpu_checkbox = QCheckBox("")
         layout.addWidget(self.use_gpu_checkbox, row, 1, 1, 2)
         row += 1
 
-        layout.addWidget(QLabel("Frequency Sweep (Hz)"), row, 0, 1, 3, Qt.AlignTop)
-        row += 1
-        freq_layout = QGridLayout()
-        freq_layout.setColumnStretch(1, 1)
-        freq_layout.setContentsMargins(20, 0, 0, 0)
-
-        freq_layout.addWidget(QLabel("Start"), 0, 0)
+        # ---------- Frequency Sweep ----------
+        layout.addWidget(QLabel("Frequency Start (Hz)"), row, 0)
         self.freq_start_spin = QDoubleSpinBox()
         self.freq_start_spin.setMinimum(0.0)
         self.freq_start_spin.setDecimals(3)
-        freq_layout.addWidget(self.freq_start_spin, 0, 1)
+        layout.addWidget(self.freq_start_spin, row, 1, 1, 2)
+        row += 1
 
-        freq_layout.addWidget(QLabel("Stop"), 1, 0)
+        layout.addWidget(QLabel("Frequency Stop (Hz)"), row, 0)
         self.freq_stop_spin = QDoubleSpinBox()
         self.freq_stop_spin.setMinimum(0.0)
         self.freq_stop_spin.setDecimals(3)
-        freq_layout.addWidget(self.freq_stop_spin, 1, 1)
+        layout.addWidget(self.freq_stop_spin, row, 1, 1, 2)
+        row += 1
 
-        freq_layout.addWidget(QLabel("Steps"), 2, 0)
+        layout.addWidget(QLabel("Frequency Steps"), row, 0)
         self.freq_steps_spin = QSpinBox()
         self.freq_steps_spin.setMinimum(1)
-        freq_layout.addWidget(self.freq_steps_spin, 2, 1)
-
-        layout.addLayout(freq_layout, row, 1, 1, 2)
+        layout.addWidget(self.freq_steps_spin, row, 1, 1, 2)
         row += 1
+
+        # Push everything up
         layout.setRowStretch(row, 1)
 
     def _browse_mesh(self):

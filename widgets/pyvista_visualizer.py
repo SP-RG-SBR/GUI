@@ -46,7 +46,7 @@ class PyVistaVisualizer(QFrame):
         self.enable_mesh_selection()
 
         self.import_button = QPushButton("Import CAD")
-        self.import_button.hide()
+        # self.import_button.hide()
         self.import_button.clicked.connect(self.on_import_cad)
         layout.addWidget(self.import_button)
 
