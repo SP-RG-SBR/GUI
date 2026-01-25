@@ -15,11 +15,11 @@ COMMANDS = [
         arguments=[
             CommandArgument("model", help="Model name"),
             CommandArgument("x_label", choices=["x"]),
-            CommandArgument("x", type=float),
+            CommandArgument("x", c_type=float),
             CommandArgument("y_label", choices=["y"]),
-            CommandArgument("y", type=float),
+            CommandArgument("y", c_type=float),
             CommandArgument("z_label", choices=["z"]),
-            CommandArgument("z", type=float),
+            CommandArgument("z", c_type=float),
         ],
     ),
     CommandSpec(
@@ -30,11 +30,11 @@ COMMANDS = [
         arguments=[
             CommandArgument("model"),
             CommandArgument("x_label", choices=["x"]),
-            CommandArgument("x", type=float),
+            CommandArgument("x", c_type=float),
             CommandArgument("y_label", choices=["y"]),
-            CommandArgument("y", type=float),
+            CommandArgument("y", c_type=float),
             CommandArgument("z_label", choices=["z"]),
-            CommandArgument("z", type=float),
+            CommandArgument("z", c_type=float),
         ],
     ),
 ]

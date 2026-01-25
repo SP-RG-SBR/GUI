@@ -39,7 +39,7 @@ class CommandController:
             for arg in cmd.arguments:
                 kwargs: dict = {
                     "help": arg.help,
-                    "type": arg.type,
+                    "type": arg.c_type,
                 }
 
                 if arg.choices is not None:
@@ -50,9 +50,9 @@ class CommandController:
 
                 subparser.add_argument(arg.name, **kwargs)
 
-            self._handlers[cmd.name] = cmd.handler
+            self._handlers[cmd.name] = cmd.do_handler
             for alias in cmd.aliases:
-                self._handlers[alias] = cmd.handler
+                self._handlers[alias] = cmd.do_handler
 
     def process_command(self, cmd_line: str) -> str:
         try:
