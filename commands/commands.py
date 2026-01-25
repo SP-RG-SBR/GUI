@@ -23,6 +23,8 @@ from commands.handlers.folder_handlers import (
 )
 from commands.handlers.terminal_handlers import ClearHandler, HelpHandler
 
+from commands.handlers.simulation_handlers import StartSimulationHandler
+
 COMMANDS = [
     CommandSpec(
         name="shift",
@@ -177,6 +179,42 @@ COMMANDS = [
         command_handler=HelpHandler,
         arguments=[
             CommandArgument(name="command", help="Command name to get help for"),
+        ],
+    ),
+    CommandSpec(
+        name="start_simulation",
+        help="Start a simulation",
+        command_handler=StartSimulationHandler,
+        aliases=["sim"],
+        arguments=[
+            CommandArgument(name="scene_id", help="ID of the scene to simulate"),
+            CommandArgument(
+                name="azimuth",
+                help="Azimuth angle for the simulation in degrees",
+                c_type=float,
+            ),
+            CommandArgument(
+                name="elevation",
+                help="Elevation angle for the simulation in degrees",
+                c_type=float,
+            ),
+            CommandArgument(
+                name="frequency",
+                help="Frequency of the simulation in GHz",
+                c_type=float,
+            ),
+            CommandArgument(
+                name="--rays_per_wavelength",
+                help="Rays per wavelength for the simulation (default: 3)",
+                c_type=int,
+                default=3,
+            ),
+            CommandArgument(
+                name="--max_bounces",
+                help="Maximum number of bounces for the simulation (default: 3)",
+                c_type=int,
+                default=3,
+            ),
         ],
     ),
 ]

@@ -41,6 +41,7 @@ class CommandController:
                 kwargs: dict = {
                     "help": arg.help,
                     "type": arg.c_type,
+                    "default": arg.default,
                 }
 
                 if arg.choices is not None:

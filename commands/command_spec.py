@@ -10,6 +10,7 @@ class CommandArgument:
     c_type: type = str
     choices: list | None = None
     nargs: str | None = None
+    default: any = None
 
 
 @dataclass
