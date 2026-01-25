@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QPlainTextEdit
 
+from typing import override
 from commands.command_controller import CommandController
 
 
@@ -139,6 +140,24 @@ class TerminalWidget(QPlainTextEdit):
         cursor.removeSelectedText()
         cursor.insertText(new_text)
         self.setTextCursor(cursor)
+
+    @override
+    def insertFromMimeData(self, source):
+        if source.hasText():
+            text = source.text()
+            if "\n" in text or "\r" in text:
+                lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+
+                for i in range(len(lines) - 1):
+                    line = lines[i]
+                    self.insertPlainText(line)
+                    self.handle_command()
+
+                if lines[-1]:
+                    self.insertPlainText(lines[-1])
+                return
+
+        super().insertFromMimeData(source)
 
     def handle_command(self):
         command_str = self._get_current_line_input().strip()
