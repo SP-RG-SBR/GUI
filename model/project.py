@@ -8,6 +8,7 @@ from model.simulation_settings import SimulationSettings
 @dataclass
 class Project:
     project_dir: str
+    current_dir: str
     assets: list[Asset]
     scene: Scene
     simulation_settings: SimulationSettings

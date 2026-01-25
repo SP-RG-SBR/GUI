@@ -21,9 +21,12 @@ from commands.handlers.folder_handlers import (
     RemoveFolderHandler,
     RenameFolderHandler,
 )
-from commands.handlers.terminal_handlers import ClearHandler, HelpHandler
-
 from commands.handlers.simulation_handlers import StartSimulationHandler
+from commands.handlers.terminal_handlers import (
+    ClearHandler,
+    HelpHandler,
+    PrintWorkingDirHandler,
+)
 
 COMMANDS = [
     CommandSpec(
@@ -147,6 +150,8 @@ COMMANDS = [
             CommandArgument(
                 name="folder_path",
                 help="Folder path to list (defaults to current folder)",
+                default=".",
+                nargs="?",
             ),
         ],
     ),
@@ -216,5 +221,12 @@ COMMANDS = [
                 default=3,
             ),
         ],
+    ),
+    CommandSpec(
+        name="print_working_dir",
+        help="Print the current working directory within the project",
+        command_handler=PrintWorkingDirHandler,
+        aliases=["pwd", "dir"],
+        arguments=[],
     ),
 ]

@@ -1,12 +1,15 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QPlainTextEdit
 
 from typing import override
 from commands.command_controller import CommandController
+from model.project import get_project
 
 
 class TerminalWidget(QPlainTextEdit):
+    command_executed = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
 
@@ -36,7 +39,9 @@ class TerminalWidget(QPlainTextEdit):
 
         self.appendPlainText("Welcome to SBR Simulation Terminal")
         self.appendPlainText("Type 'help' for available commands.")
+        self.set_current_directory(get_project().current_dir)
         self.insert_prompt()
+        self.command_executed.connect(self.update)
 
     # -----------------------------
     # Prompt handling
@@ -175,10 +180,17 @@ class TerminalWidget(QPlainTextEdit):
 
         if not success:
             self.appendPlainText(f"Command failed to execute: {result}")
+            self.insert_prompt()
         elif result == "__CLEAR__":
             self.clear()
+            self.insert_prompt()
         elif result:
             self.appendPlainText(result)
+            self.command_executed.emit()
 
-        self.insert_prompt()
         self.ensureCursorVisible()
+
+    def update(self) -> None:
+        project = get_project()
+        self.set_current_directory(project.current_dir)
+        self.insert_prompt()

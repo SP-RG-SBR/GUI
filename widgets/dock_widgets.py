@@ -1,12 +1,13 @@
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QDockWidget, QFrame, QScrollArea, QVBoxLayout, QWidget
 
 from widgets.project_panel_widget import ProjectPanelWidget
 from widgets.properties_widget import PropertiesWidget
 from widgets.scene_tree_widget import SceneTreeWidget
 from widgets.simulation_settings_widget import SimulationSettingsWidget
+from widgets.terminal_widget import TerminalWidget
 
 
 class BaseDockWidget(QDockWidget):
@@ -93,11 +94,11 @@ class ProjectDock(BaseDockWidget):
         )
 
 
-from widgets.terminal_widget import TerminalWidget
-
-
 class ConsoleDock(BaseDockWidget):
+    command_executed = Signal()
+
     def __init__(self, parent=None):
         super().__init__("Console", parent)
         self.terminal = TerminalWidget(self.frame)
+        self.terminal.command_executed.connect(self.command_executed.emit)
         self.content_layout.addWidget(self.terminal)
