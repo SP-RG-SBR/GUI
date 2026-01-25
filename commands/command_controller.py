@@ -8,6 +8,7 @@ from typing import Callable
 
 from commands.command_spec import CommandSpec
 from commands.commands import COMMANDS
+from commands.handlers.base_handler import CommandHandler
 
 
 class CommandController:
@@ -50,18 +51,18 @@ class CommandController:
 
                 subparser.add_argument(arg.name, **kwargs)
 
-            self._handlers[cmd.name] = cmd.do_handler
+            self._handlers[cmd.name] = cmd.command_handler
             for alias in cmd.aliases:
-                self._handlers[alias] = cmd.do_handler
+                self._handlers[alias] = cmd.command_handler
 
-    def process_command(self, cmd_line: str) -> str:
+    def process_command(self, cmd_line: str) -> tuple[bool, str]:
         try:
             args_list = shlex.split(cmd_line)
         except ValueError as exc:
-            return f"Error: {exc}"
+            return False, f"Error parsing command: {exc}"
 
         if not args_list:
-            return ""
+            return False, ""
 
         output_buffer = io.StringIO()
 
@@ -72,12 +73,16 @@ class CommandController:
             try:
                 args = self.parser.parse_args(args_list)
 
-                handler = self._handlers.get(args.command)
-                if handler is None:
-                    return f"Unknown command: {args.command}"
+                handler_class = self._handlers.get(args.command)
+                if handler_class is None:
+                    return False, f"Unknown command: {args.command}"
 
-                result = handler(args)
-                return "" if result is None else str(result)
+                # Run handler
+                handler_instance: CommandHandler = handler_class(args)
+                return handler_instance.do()
 
             except SystemExit:
-                return output_buffer.getvalue().strip()
+                usage_text = output_buffer.getvalue().strip()
+                if not usage_text:
+                    usage_text = "Invalid command usage"
+                return (False, usage_text)

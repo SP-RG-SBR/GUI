@@ -1,40 +1,178 @@
 from commands.command_spec import CommandArgument, CommandSpec
-from commands.handlers import (
-    do_rotate_handler,
-    do_shift_handler,
-    undo_rotate_handler,
-    undo_shift_handler,
+from commands.handlers.asset_handlers import (
+    AddAssetHandler,
+    MoveAssetHandler,
+    RemoveAssetHandler,
+    RenameAssetHandler,
 )
+from commands.handlers.cad_handlers import (
+    RotateHandler,
+    ScaleHandler,
+    ShiftHandler,
+)
+from commands.handlers.favorite_handlers import (
+    AddFavoriteHandler,
+    RemoveFavoriteHandler,
+)
+from commands.handlers.folder_handlers import (
+    AddFolderHandler,
+    ChangeFolderHandler,
+    ListFolderHandler,
+    RemoveFolderHandler,
+    RenameFolderHandler,
+)
+from commands.handlers.terminal_handlers import ClearHandler, HelpHandler
 
 COMMANDS = [
     CommandSpec(
         name="shift",
-        help="Shift a model by meters",
-        do_handler=do_shift_handler,
-        undo_handler=undo_shift_handler,
+        help="Translate a model along one or more axes",
+        command_handler=ShiftHandler,
         arguments=[
-            CommandArgument("model", help="Model name"),
-            CommandArgument("x_label", choices=["x"]),
-            CommandArgument("x", c_type=float),
-            CommandArgument("y_label", choices=["y"]),
-            CommandArgument("y", c_type=float),
-            CommandArgument("z_label", choices=["z"]),
-            CommandArgument("z", c_type=float),
+            CommandArgument(name="model_name", help="Name of the model to shift"),
+            CommandArgument(name="--x", help="Shift along X axis", c_type=float),
+            CommandArgument(name="--y", help="Shift along Y axis", c_type=float),
+            CommandArgument(name="--z", help="Shift along Z axis", c_type=float),
         ],
     ),
     CommandSpec(
         name="rotate",
-        help="Rotate a model by degrees",
-        do_handler=do_rotate_handler,
-        undo_handler=undo_rotate_handler,
+        help="Rotate a model along one or more axes (degrees)",
+        command_handler=RotateHandler,
         arguments=[
-            CommandArgument("model"),
-            CommandArgument("x_label", choices=["x"]),
-            CommandArgument("x", c_type=float),
-            CommandArgument("y_label", choices=["y"]),
-            CommandArgument("y", c_type=float),
-            CommandArgument("z_label", choices=["z"]),
-            CommandArgument("z", c_type=float),
+            CommandArgument(name="model_name", help="Name of the model to rotate"),
+            CommandArgument(name="--x", help="Rotation about X axis", c_type=float),
+            CommandArgument(name="--y", help="Rotation about Y axis", c_type=float),
+            CommandArgument(name="--z", help="Rotation about Z axis", c_type=float),
+        ],
+    ),
+    CommandSpec(
+        name="scale",
+        help="Scale a model along one or more axes",
+        command_handler=ScaleHandler,
+        arguments=[
+            CommandArgument(name="model_name", help="Name of the model to scale"),
+            CommandArgument(name="--x", help="Scale factor for X axis", c_type=float),
+            CommandArgument(name="--y", help="Scale factor for Y axis", c_type=float),
+            CommandArgument(name="--z", help="Scale factor for Z axis", c_type=float),
+        ],
+    ),
+    CommandSpec(
+        name="add_asset",
+        help="Add a new asset to the project",
+        command_handler=AddAssetHandler,
+        arguments=[
+            CommandArgument(name="model_path", help="Path to the asset file"),
+            CommandArgument(
+                name="--import_path",
+                help="Optional destination path in project",
+                c_type=str,
+            ),
+        ],
+    ),
+    CommandSpec(
+        name="remove_asset",
+        help="Remove an asset from the project",
+        command_handler=RemoveAssetHandler,
+        arguments=[
+            CommandArgument(name="model_name", help="Name of the asset to remove"),
+        ],
+    ),
+    CommandSpec(
+        name="move_asset",
+        help="Move an asset to a different folder",
+        command_handler=MoveAssetHandler,
+        arguments=[
+            CommandArgument(name="model_name", help="Name of the asset to move"),
+            CommandArgument(name="destination", help="Target folder path"),
+        ],
+    ),
+    CommandSpec(
+        name="rename_asset",
+        help="Rename an asset",
+        command_handler=RenameAssetHandler,
+        arguments=[
+            CommandArgument(name="model_name", help="Current asset name"),
+            CommandArgument(name="new_name", help="New asset name"),
+        ],
+    ),
+    CommandSpec(
+        name="add_folder",
+        help="Create a new folder",
+        command_handler=AddFolderHandler,
+        arguments=[
+            CommandArgument(name="folder_path", help="Path of folder to create"),
+        ],
+    ),
+    CommandSpec(
+        name="remove_folder",
+        help="Remove a folder",
+        command_handler=RemoveFolderHandler,
+        arguments=[
+            CommandArgument(name="folder_path", help="Path of folder to remove"),
+        ],
+    ),
+    CommandSpec(
+        name="rename_folder",
+        help="Rename a folder",
+        command_handler=RenameFolderHandler,
+        arguments=[
+            CommandArgument(name="folder_path", help="Existing folder path"),
+            CommandArgument(name="new_name", help="New folder name"),
+        ],
+    ),
+    CommandSpec(
+        name="change_folder",
+        help="Change the current working folder",
+        command_handler=ChangeFolderHandler,
+        aliases=["cd"],
+        arguments=[
+            CommandArgument(
+                name="folder_path", help="Target folder path (relative or absolute)"
+            ),
+        ],
+    ),
+    CommandSpec(
+        name="list_folder",
+        help="List contents of a folder",
+        command_handler=ListFolderHandler,
+        aliases=["ls"],
+        arguments=[
+            CommandArgument(
+                name="folder_path",
+                help="Folder path to list (defaults to current folder)",
+            ),
+        ],
+    ),
+    CommandSpec(
+        name="add_favorite",
+        help="Add an asset or folder to favorites",
+        command_handler=AddFavoriteHandler,
+        arguments=[
+            CommandArgument(name="target", help="Asset or folder to favorite"),
+        ],
+    ),
+    CommandSpec(
+        name="remove_favorite",
+        help="Remove an item from favorites",
+        command_handler=RemoveFavoriteHandler,
+        arguments=[
+            CommandArgument(name="target", help="Asset or folder to unfavorite"),
+        ],
+    ),
+    CommandSpec(
+        name="clear",
+        help="Clear the terminal screen",
+        command_handler=ClearHandler,
+        aliases=["cls"],
+        arguments=[],
+    ),
+    CommandSpec(
+        name="help",
+        help="Show available commands or detailed help for a command",
+        command_handler=HelpHandler,
+        arguments=[
+            CommandArgument(name="command", help="Command name to get help for"),
         ],
     ),
 ]

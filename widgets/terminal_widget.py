@@ -8,8 +8,11 @@ from commands.command_controller import CommandController
 class TerminalWidget(QPlainTextEdit):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.prompt = ">>> "
+
+        self.current_directory = "~"
+        self.prompt_suffix = " $ "
         self.controller = CommandController()
+
         self.history = []
         self.history_index = -1
         self.current_input_buffer = ""
@@ -34,28 +37,43 @@ class TerminalWidget(QPlainTextEdit):
         self.appendPlainText("Type 'help' for available commands.")
         self.insert_prompt()
 
+    # -----------------------------
+    # Prompt handling
+    # -----------------------------
+    def set_current_directory(self, path: str):
+        """Set the directory displayed in the prompt."""
+        self.current_directory = path
+
+    @property
+    def prompt(self) -> str:
+        return f"{self.current_directory}{self.prompt_suffix}"
+
     def insert_prompt(self):
         self.appendPlainText("")
         self.insertPlainText(self.prompt)
         self.moveCursor(QTextCursor.MoveOperation.End)
 
+    # -----------------------------
+    # Key handling
+    # -----------------------------
     def keyPressEvent(self, event):
         cursor = self.textCursor()
 
+        prompt_len = len(self.prompt)
+
         # Prevent backspace if at prompt
         if event.key() == Qt.Key.Key_Backspace:
-            if cursor.positionInBlock() <= len(self.prompt):
+            if cursor.positionInBlock() <= prompt_len:
                 return
 
         # Handle Enter key
-        if event.key() == Qt.Key.Key_Return or event.key() == Qt.Key.Key_Enter:
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             self.handle_command()
             return
 
         # History navigation: Up arrow
         if event.key() == Qt.Key.Key_Up:
             if self.history_index == -1:
-                # Store current input before navigating away
                 self.current_input_buffer = self._get_current_line_input()
 
             if self.history_index < len(self.history) - 1:
@@ -79,27 +97,32 @@ class TerminalWidget(QPlainTextEdit):
 
         # Prevent moving cursor before prompt
         if event.key() == Qt.Key.Key_Left:
-            if cursor.positionInBlock() <= len(self.prompt):
+            if cursor.positionInBlock() <= prompt_len:
                 return
 
         # Reset history index if user types
-        if not event.text().isspace() and event.text():
+        if event.text():
             self.history_index = -1
 
-        # Prevent clicking/dragging before prompt (basic protection)
-        if cursor.positionInBlock() < len(self.prompt):
+        # Prevent clicking/dragging before prompt
+        if cursor.positionInBlock() < prompt_len:
             cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock)
             self.setTextCursor(cursor)
 
         super().keyPressEvent(event)
 
+    # -----------------------------
+    # Helpers
+    # -----------------------------
     def _get_current_line_input(self):
         cursor = self.textCursor()
-        cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock)
-        line_text = self.document().findBlockByNumber(cursor.blockNumber()).text()
-        if line_text.startswith(self.prompt):
-            return line_text[len(self.prompt) :]
-        return ""
+        block = cursor.block()
+        text = block.text()
+
+        prompt_len = len(self.prompt)
+        if len(text) < prompt_len:
+            return ""
+        return text[prompt_len:]
 
     def _replace_current_line_input(self, new_text):
         cursor = self.textCursor()
@@ -110,7 +133,8 @@ class TerminalWidget(QPlainTextEdit):
             len(self.prompt),
         )
         cursor.movePosition(
-            QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor
+            QTextCursor.MoveOperation.EndOfBlock,
+            QTextCursor.MoveMode.KeepAnchor,
         )
         cursor.removeSelectedText()
         cursor.insertText(new_text)
@@ -118,23 +142,21 @@ class TerminalWidget(QPlainTextEdit):
 
     def handle_command(self):
         command_str = self._get_current_line_input().strip()
-
-        # Move cursor to end before printing anything
         self.moveCursor(QTextCursor.MoveOperation.End)
 
         if not command_str:
             self.insert_prompt()
             return
 
-        # Record history
         if not self.history or self.history[-1] != command_str:
             self.history.append(command_str)
         self.history_index = -1
 
-        # Process via controller
-        result = self.controller.process_command(command_str)
+        success, result = self.controller.process_command(command_str)
 
-        if result == "__CLEAR__":
+        if not success:
+            self.appendPlainText(f"Command failed to execute: {result}")
+        elif result == "__CLEAR__":
             self.clear()
         elif result:
             self.appendPlainText(result)
