@@ -1,8 +1,11 @@
+import json
 from dataclasses import dataclass
+from pathlib import Path
 
-from model.asset import Asset
+from model.asset import Asset, AssetType
 from model.scene import Scene
-from model.simulation_settings import SimulationSettings
+from model.serialization import from_serializable, to_serializable
+from model.simulation_settings import Polarization, SimulationSettings
 
 
 @dataclass
@@ -29,3 +32,34 @@ def get_project() -> Project:
 def set_project(project: Project) -> None:
     global _current_project
     _current_project = project
+
+
+CLASS_REGISTRY = {
+    "Project": Project,
+    "Asset": Asset,
+    "Scene": Scene,
+    "SimulationSettings": SimulationSettings,
+    # Enums
+    "AssetType": AssetType,
+    "Polarization": Polarization,
+}
+
+
+def save_project(project: Project, path: str | Path) -> None:
+    path = Path(path)
+
+    data = to_serializable(project)
+
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+
+def load_project(path: str | Path) -> Project:
+    path = Path(path)
+
+    with path.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    project = from_serializable(data, CLASS_REGISTRY)
+    set_project(project)
+    return project
