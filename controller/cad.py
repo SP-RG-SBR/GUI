@@ -25,13 +25,13 @@ def translate_mesh(mesh: pv.DataSet, tx=0.0, ty=0.0, tz=0.0):
     return mesh
 
 
-def rotate_mesh(mesh: pv.DataSet, angle_degrees=0.0, axis="x"):
+def rotate_mesh(mesh: pv.DataSet, angle_degrees=0.0, axis=1):
     center = mesh.center
     points = mesh.points - center
 
     theta = np.radians(angle_degrees)
 
-    if axis.lower() == "x":
+    if axis.lower() == 1:
         rot_matrix = np.array(
             [
                 [1, 0, 0],
@@ -39,7 +39,7 @@ def rotate_mesh(mesh: pv.DataSet, angle_degrees=0.0, axis="x"):
                 [0, np.sin(theta), np.cos(theta)],
             ]
         )
-    elif axis.lower() == "y":
+    elif axis.lower() == 2:
         rot_matrix = np.array(
             [
                 [np.cos(theta), 0, np.sin(theta)],
@@ -47,7 +47,7 @@ def rotate_mesh(mesh: pv.DataSet, angle_degrees=0.0, axis="x"):
                 [-np.sin(theta), 0, np.cos(theta)],
             ]
         )
-    elif axis.lower() == "z":
+    elif axis.lower() == 3:
         rot_matrix = np.array(
             [
                 [np.cos(theta), -np.sin(theta), 0],
@@ -56,7 +56,7 @@ def rotate_mesh(mesh: pv.DataSet, angle_degrees=0.0, axis="x"):
             ]
         )
     else:
-        raise ValueError("Axis must be 'x', 'y', or 'z'")
+        raise ValueError("Axis must be 1 (x), 2 (y), 3 (z)")
 
     mesh.points[:] = points @ rot_matrix.T + center
 

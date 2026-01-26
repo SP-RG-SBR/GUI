@@ -14,3 +14,6 @@ class VisualizerWidget(QWidget):
         self.wrapper_layout.addWidget(self.frame)
 
         self.setLayout(self.wrapper_layout)
+
+    def reload(self):
+        self.frame.reload()

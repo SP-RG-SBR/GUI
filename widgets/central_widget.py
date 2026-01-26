@@ -21,3 +21,6 @@ class CentralWidget(QWidget):
         self.tab_widget.addTab(self.results_widget, "Results")
 
         self._layout.addWidget(self.tab_widget)
+
+    def update(self):
+        self.visualizer_widget.reload()

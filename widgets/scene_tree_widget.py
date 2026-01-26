@@ -1,6 +1,8 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
 
+from model.project import get_project
+
 
 class SceneTreeWidget(QWidget):
     def __init__(self, parent: QWidget | None = None):
@@ -33,3 +35,10 @@ class SceneTreeWidget(QWidget):
 
     def clear(self):
         self.tree.clear()
+
+    def reload(self):
+        self.clear()
+        project = get_project()
+        for model in project.scene.models:
+            parent_item = self.add_model(model.name)
+            self.add_part(parent_item, f"UUID: {model.uuid}")

@@ -21,6 +21,7 @@ from commands.handlers.folder_handlers import (
     RemoveFolderHandler,
     RenameFolderHandler,
 )
+from commands.handlers.scene_handlers import AddModelHandler, RemoveModelHandler
 from commands.handlers.simulation_handlers import StartSimulationHandler
 from commands.handlers.terminal_handlers import (
     ClearHandler,
@@ -228,5 +229,41 @@ COMMANDS = [
         command_handler=PrintWorkingDirHandler,
         aliases=["pwd", "dir"],
         arguments=[],
+    ),
+    CommandSpec(
+        name="add_model",
+        help="Add an instance of an asset as a model to the scene",
+        command_handler=AddModelHandler,
+        arguments=[
+            CommandArgument(
+                name="asset_name",
+                help="Name of the asset in the current folder to instantiate",
+            ),
+            CommandArgument(
+                name="--translation",
+                help="Translation of the model as X Y Z",
+                c_type=float,
+                nargs=3,
+                default=(0.0, 0.0, 0.0),
+            ),
+            CommandArgument(
+                name="--scale",
+                help="Scale of the model as X Y Z",
+                c_type=float,
+                nargs=3,
+                default=(1.0, 1.0, 1.0),
+            ),
+        ],
+    ),
+    CommandSpec(
+        name="remove_model",
+        help="Remove a model from the scene by UUID",
+        command_handler=RemoveModelHandler,
+        arguments=[
+            CommandArgument(
+                name="model_uuid",
+                help="UUID of the model to remove",
+            ),
+        ],
     ),
 ]

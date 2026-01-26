@@ -55,6 +55,8 @@ class MainWindow(QMainWindow):
         self.project_dock.raise_()
 
         self.console_dock.command_executed.connect(self.project_dock.update)
+        self.console_dock.command_executed.connect(self.scene_dock.update)
+        self.console_dock.command_executed.connect(self.central_widget.update)
 
     def _set_default_dock_sizes(self) -> None:
         self.resizeDocks(

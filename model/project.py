@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from model.asset import Asset, AssetType
-from model.scene import Scene
+from model.scene import Axis, Model, Rotation, Scene
 from model.serialization import from_serializable, to_serializable
 from model.simulation_settings import Polarization, SimulationSettings
 
@@ -39,7 +39,9 @@ CLASS_REGISTRY = {
     "Asset": Asset,
     "Scene": Scene,
     "SimulationSettings": SimulationSettings,
-    # Enums
+    "Model": Model,
+    "Rotation": Rotation,
+    "Axis": Axis,
     "AssetType": AssetType,
     "Polarization": Polarization,
 }

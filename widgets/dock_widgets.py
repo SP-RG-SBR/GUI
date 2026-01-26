@@ -69,6 +69,9 @@ class SceneDock(BaseDockWidget):
         self.scene_tree = SceneTreeWidget(self.frame)
         self.content_layout.addWidget(self.scene_tree)
 
+    def update(self):
+        self.scene_tree.reload()
+
 
 class PropertiesDock(BaseDockWidget):
     def __init__(self, parent=None):
