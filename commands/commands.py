@@ -193,11 +193,10 @@ COMMANDS = [
         command_handler=StartSimulationHandler,
         aliases=["sim"],
         arguments=[
-            CommandArgument(name="scene_id", help="ID of the scene to simulate"),
             CommandArgument(
                 name="azimuth",
                 help="Azimuth angle for the simulation in degrees",
-                c_type=float,
+                c_type=str,
             ),
             CommandArgument(
                 name="elevation",
