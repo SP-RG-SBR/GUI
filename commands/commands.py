@@ -21,6 +21,11 @@ from commands.handlers.folder_handlers import (
     RemoveFolderHandler,
     RenameFolderHandler,
 )
+from commands.handlers.project_handlers import (
+    NewProjectHandler,
+    OpenProjectHandler,
+    SaveProjectHandler,
+)
 from commands.handlers.scene_handlers import AddModelHandler, RemoveModelHandler
 from commands.handlers.simulation_handlers import StartSimulationHandler
 from commands.handlers.terminal_handlers import (
@@ -263,6 +268,44 @@ COMMANDS = [
             CommandArgument(
                 name="model_uuid",
                 help="UUID of the model to remove",
+            ),
+        ],
+    ),
+    CommandSpec(
+        name="new_project",
+        help="Create a new project at the specified directory",
+        command_handler=NewProjectHandler,
+        aliases=["project_new"],
+        arguments=[
+            CommandArgument(
+                name="path",
+                help="Directory path where the new project will be created",
+            ),
+        ],
+    ),
+    CommandSpec(
+        name="open_project",
+        help="Open an existing project directory",
+        command_handler=OpenProjectHandler,
+        aliases=["project_open"],
+        arguments=[
+            CommandArgument(
+                name="path",
+                help="Path to an existing project directory",
+            ),
+        ],
+    ),
+    CommandSpec(
+        name="save_project",
+        help="Save the current project (optionally as a new file)",
+        command_handler=SaveProjectHandler,
+        aliases=["save"],
+        arguments=[
+            CommandArgument(
+                name="path",
+                help="Optional path for save-as",
+                nargs="?",
+                default=None,
             ),
         ],
     ),
