@@ -12,11 +12,14 @@ class Polarization(Enum):
 @dataclass
 class SimulationSettings:
     polarizations: list[Polarization]
-    phi: float
+    phi_start: float
+    phi_stop: float
+    phi_steps: int
     theta: float
-    rays_per_wavelength: int
-    max_bounces: int
-    use_gpu: bool
     freq_start: float
     freq_stop: float
     freq_steps: int
+    ground_plane: bool
+    use_gpu: bool
+    rays_per_wavelength: int
+    max_bounces: int

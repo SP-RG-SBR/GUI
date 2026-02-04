@@ -85,14 +85,17 @@ class ProjectDialog(QDialog):
             scene=Scene(uuid=str(uuid4()), name="New Scene", models=[]),
             simulation_settings=SimulationSettings(
                 polarizations=[],
-                phi=80.0,
-                theta=15.0,
-                rays_per_wavelength=2,
-                max_bounces=2,
-                use_gpu=False,
+                phi_start=0,
+                phi_stop=360,
+                phi_steps=1,
+                theta=0,
                 freq_start=5,
                 freq_stop=7,
                 freq_steps=801,
+                ground_plane=False,
+                use_gpu=False,
+                rays_per_wavelength=3,
+                max_bounces=3,
             ),
         )
 
